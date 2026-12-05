@@ -35,8 +35,7 @@ class Agent:
                 if (x+dx, y+dy) in self.cells]
 
     def entails(self, proposition):
-        if self.solver.check() != z3.sat:
-            raise RuntimeError('Knowledge base is inconsistent or unknown')
+        # observe() already checks that the knowledge base is consistent after every percept
         self.solver.push()
         try:
             self.solver.add(z3.Not(proposition))
@@ -47,6 +46,8 @@ class Agent:
     def is_safe(self, c):
         if c not in self.cells:
             return False
+        if c in self.visited:   # the agent has been there, so it has no pit and no living Wumpus
+            return True
         safe = z3.Not(self.P[c])
         if self.wumpus_alive:
             safe = z3.And(safe, z3.Not(self.W[c]))
